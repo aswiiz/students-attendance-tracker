@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Attendance Tracker</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f4f4;
+            text-align: center;
+        }
+        .box {
+            background: white;
+            width: 350px;
+            margin: 40px auto;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        input, button {
+            width: 90%;
+            padding: 10px;
+            margin-top: 10px;
+        }
+        table {
+            width: 100%;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>🎓 Smart Attendance</h2>
+    <input type="text" id="name" placeholder="Student Name">
+    <button onclick="markAttendance()">Mark Attendance</button>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Time</th>
+            </tr>
+        </thead>
+        <tbody id="table"></tbody>
+    </table>
+</div>
+
+<script>
+function markAttendance() {
+    let name = document.getElementById("name").value;
+    if (!name) {
+        alert("Enter name");
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(pos => {
+        fetch("/mark_attendance", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                name: name,
+                lat: pos.coords.latitude,
+                lon: pos.coords.longitude
+            })
+        }).then(() => {
+            document.getElementById("name").value = "";
+            loadAttendance();
+        });
+    });
+}
+
+function loadAttendance() {
+    fetch("/get_attendance")
+    .then(res => res.json())
+    .then(data => {
+        let rows = "";
+        data.forEach(d => {
+            rows += `<tr><td>${d.name}</td><td>${d.time}</td></tr>`;
+        });
+        document.getElementById("table").innerHTML = rows;
+    });
+}
+
+setInterval(loadAttendance, 3000);
+</script>
+
+</body>
+</html>
